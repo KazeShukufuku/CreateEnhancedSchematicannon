@@ -42,6 +42,8 @@
     "ae2.blockentity.WirelessAccessPointBlockEntityMixin",
     "ae2.blockentity.accessor.CableBusContainerAccessor",
     "ae2.blockentity.accessor.CableBusStorageAccessor",
+    "ae2.schematic.SchematicannonBlockEntityMixin",
+    "ae2.schematic.SchematicPrinterMixin",
     "amendments.blockentity.HangingSignTileExtensionMixin",
     "chimes.block.BambooWindChimeBlockMixin",
     "chimes.block.WindChimeBlockMixin",

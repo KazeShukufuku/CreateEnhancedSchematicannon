@@ -5,6 +5,8 @@ import appeng.blockentity.storage.IOPortBlockEntity;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(IOPortBlockEntity.class)
-public class IOPortBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT {
+public class IOPortBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT, AE2SchematicContentProvider {
     @Override
     public ItemRequirement getRequiredItems(BlockState state) {
         IOPortBlockEntity self = (IOPortBlockEntity) (Object) this;
@@ -31,6 +33,14 @@ public class IOPortBlockEntityMixin implements SpecialBlockEntityItemRequirement
         }
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        IOPortBlockEntity self = (IOPortBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+        AE2SchematicSlotFactory.addUpgradeContents(contents, self.getUpgrades());
+        return contents;
     }
 
     @Override

@@ -5,6 +5,8 @@ import appeng.core.definitions.AEBlockEntities;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(WirelessAccessPointBlockEntity.class)
-public class WirelessAccessPointBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT {
+public class WirelessAccessPointBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT, AE2SchematicContentProvider {
     @Override
     public ItemRequirement getRequiredItems(BlockState state) {
         WirelessAccessPointBlockEntity self = (WirelessAccessPointBlockEntity) (Object) this;
@@ -28,6 +30,14 @@ public class WirelessAccessPointBlockEntityMixin implements SpecialBlockEntityIt
         }
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        WirelessAccessPointBlockEntity self = (WirelessAccessPointBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+        AE2SchematicSlotFactory.addInventoryContents(contents, self.getInternalInventory());
+        return contents;
     }
 
     @Override

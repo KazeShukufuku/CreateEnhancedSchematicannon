@@ -6,6 +6,8 @@ import appeng.core.definitions.AEBlockEntities;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(VibrationChamberBlockEntity.class)
-public class VibrationChamberBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT {
+public class VibrationChamberBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT, AE2SchematicContentProvider {
     @Shadow private void setRemainingFuelTicks(double remainingFuelTicks){}
     @Override
     public ItemRequirement getRequiredItems(BlockState state) {
@@ -34,6 +36,14 @@ public class VibrationChamberBlockEntityMixin implements SpecialBlockEntityItemR
         }
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        VibrationChamberBlockEntity self = (VibrationChamberBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+        AE2SchematicSlotFactory.addUpgradeContents(contents, self.getUpgrades());
+        return contents;
     }
 
     @Override

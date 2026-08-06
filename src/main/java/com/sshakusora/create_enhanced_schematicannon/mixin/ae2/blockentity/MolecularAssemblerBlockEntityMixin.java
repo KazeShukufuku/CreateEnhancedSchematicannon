@@ -7,6 +7,8 @@ import appeng.util.inv.AppEngInternalInventory;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(MolecularAssemblerBlockEntity.class)
-public class MolecularAssemblerBlockEntityMixin implements SpecialBlockEntityItemRequirement,PartialSafeNBT {
+public class MolecularAssemblerBlockEntityMixin implements SpecialBlockEntityItemRequirement,PartialSafeNBT, AE2SchematicContentProvider {
     @Final
     @Shadow private AppEngInternalInventory gridInv;
 
@@ -42,6 +44,17 @@ public class MolecularAssemblerBlockEntityMixin implements SpecialBlockEntityIte
         }
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        MolecularAssemblerBlockEntity self = (MolecularAssemblerBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+        if (!self.acceptsPlans()) {
+            contents.add(new Content(() -> new ItemStack(AEItems.BLANK_PATTERN), this.gridInv::clear));
+        }
+        AE2SchematicSlotFactory.addUpgradeContents(contents, self.getUpgrades());
+        return contents;
     }
 
     @Override

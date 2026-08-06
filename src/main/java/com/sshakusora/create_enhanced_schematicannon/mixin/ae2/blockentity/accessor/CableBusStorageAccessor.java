@@ -14,4 +14,7 @@ public interface CableBusStorageAccessor {
 
     @Invoker("setPart")
     void invokeSetPart(Direction side, IPart part);
+
+    @Invoker("removeFacade")
+    void invokeRemoveFacade(Direction side);
 }

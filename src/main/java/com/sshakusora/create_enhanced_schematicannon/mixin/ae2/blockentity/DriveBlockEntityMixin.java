@@ -6,6 +6,8 @@ import appeng.items.storage.BasicStorageCell;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 @Mixin(DriveBlockEntity.class)
-public class DriveBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT {
+public class DriveBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT, AE2SchematicContentProvider {
     @Override
     public ItemRequirement getRequiredItems(BlockState state) {
         DriveBlockEntity self = (DriveBlockEntity) (Object) this;
@@ -42,6 +44,42 @@ public class DriveBlockEntityMixin implements SpecialBlockEntityItemRequirement,
         }
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        DriveBlockEntity self = (DriveBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+
+        for (int slot = 0; slot < self.getCellCount(); slot++) {
+            int cellSlot = slot;
+            AE2SchematicSlotFactory.addInventorySlot(contents, self.getInternalInventory(), cellSlot);
+
+            ItemStack cell = self.getInternalInventory().getStackInSlot(cellSlot);
+            if (!(cell.getItem() instanceof BasicStorageCell storageCell)) continue;
+            IUpgradeInventory upgrades = storageCell.getUpgrades(cell);
+            if (upgrades == null) continue;
+
+            for (int upgradeSlot = 0; upgradeSlot < upgrades.size(); upgradeSlot++) {
+                int upgradeIndex = upgradeSlot;
+                contents.add(new Content(
+                        () -> {
+                            ItemStack currentCell = self.getInternalInventory().getStackInSlot(cellSlot);
+                            if (!(currentCell.getItem() instanceof BasicStorageCell currentStorageCell)) return ItemStack.EMPTY;
+                            IUpgradeInventory currentUpgrades = currentStorageCell.getUpgrades(currentCell);
+                            return currentUpgrades == null ? ItemStack.EMPTY : currentUpgrades.getStackInSlot(upgradeIndex);
+                        },
+                        () -> {
+                            ItemStack currentCell = self.getInternalInventory().getStackInSlot(cellSlot);
+                            if (!(currentCell.getItem() instanceof BasicStorageCell currentStorageCell)) return;
+                            IUpgradeInventory currentUpgrades = currentStorageCell.getUpgrades(currentCell);
+                            if (currentUpgrades != null) currentUpgrades.setItemDirect(upgradeIndex, ItemStack.EMPTY);
+                        }
+                ));
+            }
+        }
+
+        return contents;
     }
 
     @Override

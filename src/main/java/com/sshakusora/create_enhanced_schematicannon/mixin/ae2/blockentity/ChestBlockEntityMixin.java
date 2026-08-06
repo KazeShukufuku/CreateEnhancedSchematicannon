@@ -4,6 +4,8 @@ import appeng.blockentity.storage.ChestBlockEntity;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +17,7 @@ import java.util.List;
 import java.util.Set;
 
 @Mixin(ChestBlockEntity.class)
-public class ChestBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT {
+public class ChestBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT, AE2SchematicContentProvider {
     @Override
     public ItemRequirement getRequiredItems(BlockState state) {
         ChestBlockEntity self = (ChestBlockEntity) (Object) this;
@@ -28,6 +30,14 @@ public class ChestBlockEntityMixin implements SpecialBlockEntityItemRequirement,
         }
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        ChestBlockEntity self = (ChestBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+        AE2SchematicSlotFactory.addInventorySlot(contents, self.getInternalInventory(), 0);
+        return contents;
     }
 
     @Override
