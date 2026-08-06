@@ -6,6 +6,8 @@ import appeng.util.inv.AppEngInternalInventory;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicContentProvider;
+import com.sshakusora.create_enhanced_schematicannon.util.ae2.AE2SchematicSlotFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(InscriberBlockEntity.class)
-public class InscriberBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT {
+public class InscriberBlockEntityMixin implements SpecialBlockEntityItemRequirement, PartialSafeNBT, AE2SchematicContentProvider {
     @Final
     @Shadow private AppEngInternalInventory topItemHandler;
     @Final
@@ -43,6 +45,16 @@ public class InscriberBlockEntityMixin implements SpecialBlockEntityItemRequirem
         consumed.add(this.bottomItemHandler.getStackInSlot(0));
 
         return consumed.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, consumed);
+    }
+
+    @Override
+    public List<Content> create_enhanced_schematicannon$getSchematicContents() {
+        InscriberBlockEntity self = (InscriberBlockEntity) (Object) this;
+        List<Content> contents = new ArrayList<>();
+        AE2SchematicSlotFactory.addUpgradeContents(contents, self.getUpgrades());
+        AE2SchematicSlotFactory.addInventorySlot(contents, this.topItemHandler, 0);
+        AE2SchematicSlotFactory.addInventorySlot(contents, this.bottomItemHandler, 0);
+        return contents;
     }
 
     @Override
